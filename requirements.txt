@@ -1,0 +1,17 @@
+--find-links https://data.pyg.org/whl/torch-2.5.0+cu121.html
+
+numpy==2.1.2
+scipy==1.15.3
+networkx==3.5
+igraph==0.11.9
+matplotlib==3.10.3
+scikit-learn==1.7.0
+threadpoolctl==3.6.0
+PyYAML==6.0.2
+psutil==7.0.0
+tqdm==4.67.1
+torch==2.5.1
+torch-geometric==2.6.1
+torch-scatter==2.1.2+pt25cu121
+torch-sparse==0.6.18+pt25cu121
+pywin32; sys_platform == "win32"

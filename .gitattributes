@@ -1,0 +1,6 @@
+* text=auto
+*.py text eol=lf
+*.graphml -text
+experiment_results/** -text
+model_test/method/** -text
+model_test/S3_architecture_grid_search/** -text
