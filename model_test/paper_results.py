@@ -77,6 +77,33 @@ columns = {'a':'fvs','b':'decycle','c':'direct'}
 order = ('MVC','NC','LCC','Density','GE','ACC','GCC','base')
 
 
+def _check_deletions(dataset, name, method, n, removed, fvs=None):
+    """Check the archived sets on the processed graph without running a solver."""
+    import igraph as ig
+    label = f'{method} on {name}'
+    path = MODEL/'dataset'/dataset/(name+'.graphml')
+    with warnings.catch_warnings():
+        warnings.filterwarnings('ignore', message='Could not add vertex ids', category=RuntimeWarning)
+        graph = ig.Graph.Read_GraphML(str(path))
+    if graph.is_directed():
+        graph.to_undirected(mode='collapse')
+    graph.simplify()
+    graph.delete_vertices([v for v, degree in enumerate(graph.degree()) if not degree])
+    if graph.vcount() != n:
+        raise ValueError(f'{label}: node count mismatch')
+    if dataset == 'dataset_synth':
+        forest = graph.copy()
+        forest.delete_vertices(real._paired_nodes(fvs, n, label+' FVS'))
+        if forest.ecount() != forest.vcount() - len(forest.connected_components()):
+            raise ValueError(f'{label}: invalid FVS')
+    graph.delete_vertices(real._paired_nodes(removed, n, label+' deletion set'))
+    cap = (n+99)//100
+    if dataset == 'dataset_synth':
+        cap = max(2, cap)
+    if max(graph.connected_components().sizes(), default=0) > cap:
+        raise ValueError(f'{label}: final LCC exceeds {cap}')
+
+
 def fixed_controls():
     rows = read(ROOT/'real_world/baselines.json.gz')
     multi = read(ROOT/'multi_threshold/baselines.json.gz')
@@ -101,11 +128,11 @@ def fixed_controls():
         values['c']['FINDER'] = len(finder[g+'.graphml']['nodelist'])/n
         for m in ('HD+R','GND','HDA','DCRS+R','SPR+R','NIRM','CI','T2T_direct','DomiRank'):
             r = entry[m.removesuffix('+R')]
-            if 'deletion_sequence' in r:
-                # The published DomiRank score counted repeated entries on wikipedia_link_kn.
-                k = len(r['deletion_sequence'])
-                if k != len(set(r['deletion_sequence'])):
-                    warnings.warn(f'{m} on {g}: the recorded length includes repeated nodes. See README.')
+            if m == 'DomiRank':
+                # Older archives may store repeated occurrences of the same vertex.
+                nodes = r['remove_nodes'] if 'remove_nodes' in r else list(dict.fromkeys(r['deletion_sequence']))
+                _check_deletions('dataset_real_all', g, m, n, nodes)
+                k = len(nodes)
             else:
                 k = len(r['remove_nodes']) if 'remove_nodes' in r else r['deleted']
             values['c'][m] = k/n
@@ -148,10 +175,10 @@ def synthetic_comparison():
     core = original_lists('CoreGQN', True)
     methods = ['MinSum','BPD','CoreHD','CoreGQN','DiffGDM','Random-Decycle']
     panels = {}
-    # Preserve the submitted plot, including its invalid original observations.
-    empty = [g for g,d in payload['graphs'].items() if not d['MinSum']['remove_nodes']]
-    if empty:
-        warnings.warn('Fig. 3 includes empty MinSum deletion lists: '+', '.join(empty)+'. See README.')
+    for g, data in payload['graphs'].items():
+        row = data['MinSum']
+        _check_deletions('dataset_synth', g, 'MinSum', data['node_count'],
+                         row['remove_nodes'], row['raw_fvs_nodes'])
     for key, field, imported in [('fig2a','raw_fvs_nodes','decycle_list'),('fig2b','remove_nodes','nodelist')]:
         means = {}
         for m in methods:

@@ -53,7 +53,7 @@ python model_train/train_direct_agnn.py --out experiment_results/rerun/agnn
 
 ## Reproduction notes
 
-- Fig. 3 reproduces the archived MinSum mean, including four invalid ER runs (three empty deletion sets and one above threshold). Fig. 4 counts repeated DomiRank entries on `wikipedia_link_kn`. Some GFD, CoreHD and NIRM results are counts only.
-- Table 3 uses the original diffusion times in `experiment_results/ablation/mvc_05/task_seconds.csv`; DFM+AGNN has four timings for `arenas-meta` and five performance results. Table S1 reports database sizes for `linux`; the script prints file and processed sizes. Table S3 rounds the largest MinSum mean to 2930.59 s (manuscript: 2930.60 s).
+- Some GFD, CoreHD and NIRM results are counts only.
+- Table 3 uses the original diffusion times in `experiment_results/ablation/mvc_05/task_seconds.csv`; DFM+AGNN has four timings for `arenas-meta` and five performance results. Table S1 reports database sizes for `linux`; the script prints file and processed sizes.
 
 [MIT](LICENSE). GND retains its [GPL-2.0 license](model_test/method/GND/COPYING).

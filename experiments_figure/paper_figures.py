@@ -45,7 +45,7 @@ def er_sensitivity(number, data):
     import numpy as np
     if data['graphs_per_seed'] != 100 or data['seeds'] != list(range(123, 128)):
         raise ValueError('Expected 100 ER graphs for each of seeds 123-127')
-    labels = dict(r='Rewrite steps', a='Rewrite ratio', b='Denoising steps',
+    labels = dict(r='Rewrite iterations', a='Rewrite ratio', b='Denoising steps',
                   c='Hidden dimension', d='GNN layers')
     if number == 'S2':
         fig, ax = plt.subplots(figsize=(5.5, 2.89))
